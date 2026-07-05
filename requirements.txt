@@ -1,0 +1,4 @@
+fastapi
+uvicorn[standard]
+websockets
+git+https://github.com/cleitonleonel/pyquotex.git
