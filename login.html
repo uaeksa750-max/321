@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RisKy-X Premium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/eel.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",system-ui}
+body{background:radial-gradient(circle at top,#0d001a,#050010);color:#fff;height:100vh;overflow:hidden}
+
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}
+ 10%{opacity:0.6} 90%{opacity:0.3} 100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+.login{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:1;pointer-events:auto;transition:.6s;z-index:1}
+
+.card{width:380px;padding:36px;background:linear-gradient(160deg,#0f0525,#050010);
+  border-radius:22px;border:1px solid rgba(123,0,255,.3);
+  box-shadow:0 0 60px rgba(123,0,255,.2),0 0 120px rgba(0,255,234,.05)}
+
+.card-logo{text-align:center;margin-bottom:20px}
+.card-logo .icon{font-size:42px;margin-bottom:8px;
+  background:linear-gradient(135deg,#7b00ff,#00ffea);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card h2{text-align:center;font-size:22px;font-weight:800;
+  background:linear-gradient(90deg,#7b00ff,#00ffea);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card p{text-align:center;font-size:13px;color:#8888bb;margin:6px 0 18px}
+
+.input-group{position:relative}
+.input{width:100%;padding:13px 42px 13px 14px;margin:8px 0;
+  background:#0d0020;border:1px solid rgba(123,0,255,.3);border-radius:12px;color:#fff;
+  font-size:14px;transition:.3s}
+.input:focus{outline:none;border-color:#7b00ff;box-shadow:0 0 0 3px rgba(123,0,255,.2)}
+.toggle-pass{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;color:#666}
+
+.login-btn{width:100%;padding:14px;margin-top:16px;
+  background:linear-gradient(90deg,#7b00ff,#00ffea);
+  border:none;border-radius:14px;font-weight:bold;font-size:15px;color:#fff;
+  cursor:pointer;transition:.3s;box-shadow:0 0 20px rgba(123,0,255,.4)}
+.login-btn:hover{box-shadow:0 0 35px rgba(0,255,234,.5)}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.spinner{display:none;width:26px;height:26px;border:3px solid rgba(255,255,255,.2);
+  border-top:3px solid #00ffea;border-radius:50%;animation:spin 1s linear infinite;margin:14px auto 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{color:#ff6b6b;text-align:center;margin-top:10px;font-size:13px}
+
+.footer{position:absolute;bottom:14px;width:100%;text-align:center;
+  font-size:13px;color:rgba(255,255,255,.3);z-index:1}
+.footer span{color:#7b00ff}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<div class="login" id="loginPage">
+  <div class="card">
+    <div class="card-logo">
+      <div class="icon">🔥</div>
+      <h2>RisKy-X Premium</h2>
+      <p>Developed by RisKy-X — Sign in to continue</p>
+    </div>
+    <input class="input" id="email" placeholder="Email" type="email">
+    <div class="input-group">
+      <input class="input" id="password" type="password" placeholder="Password">
+      <i class="fa-solid fa-eye toggle-pass" id="togglePass"></i>
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Login</button>
+    <div class="spinner" id="spinner"></div>
+    <div class="error" id="error"></div>
+  </div>
+</div>
+
+<div class="footer">RisKy-X Premium — Developed by <span>RisKy-X</span> © 2026</div>
+
+<script>
+const pc = document.getElementById('particles');
+for(let i=0;i<40;i++){
+  const d = document.createElement('div');
+  d.className='particle';
+  const size = Math.random()*4+2;
+  d.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;
+    background:${Math.random()>.5?'#7b00ff':'#00ffea'};
+    animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s`;
+  pc.appendChild(d);
+}
+
+document.getElementById('togglePass').onclick=()=>{
+  const p=document.getElementById('password');
+  p.type=p.type==='password'?'text':'password';
+  document.getElementById('togglePass').classList.toggle('fa-eye-slash');
+};
+
+async function doLogin(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!password){document.getElementById('error').textContent='Email and password required';return;}
+  document.getElementById('spinner').style.display='block';
+  document.getElementById('error').textContent='';
+  document.getElementById('loginBtn').disabled=true;
+  try{await eel.login(email,password)();}
+  catch{document.getElementById('spinner').style.display='none';
+    document.getElementById('loginBtn').disabled=false;
+    document.getElementById('error').textContent='Connection failed';}
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+eel.expose(onLoginSuccess);
+function onLoginSuccess(){window.location.href='chart.html';}
+eel.expose(onLoginError);
+function onLoginError(msg){
+  document.getElementById('spinner').style.display='none';
+  document.getElementById('loginBtn').disabled=false;
+  document.getElementById('error').textContent=msg||'Login failed';
+}
+</script>
+</body>
+</html>
